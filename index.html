@@ -151,6 +151,12 @@ const input = document.getElementById("d");
 input.addEventListener("input", show);
 const h = location.hash.slice(1);
 if (h) { input.value = h; if (input.value) show(); else document.getElementById("err").textContent = "Date invalide dans l'adresse : " + h; }
+else {
+  // Default: someone who turns 30 today
+  const t = new Date(), p = n => String(n).padStart(2, "0");
+  input.value = (t.getFullYear() - 30) + "-" + p(t.getMonth() + 1) + "-" + p(t.getDate());
+  show();
+}
 </script>
 </body>
 </html>
