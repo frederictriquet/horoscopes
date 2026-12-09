@@ -10,7 +10,8 @@ body{font:15px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;
 h1{font-size:18px;margin:0 0 8px}
 form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 input,select{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:4px;background:#fff}
-#err{color:#b00020;font-weight:600}
+#err,.e{color:#b00020;font-weight:600}
+form.opt{margin-top:-4px}
 #res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .c{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:8px 10px}
 .k{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.03em}
@@ -42,10 +43,20 @@ footer{margin-top:10px;font-size:12px;color:#888}
 <input id="a" inputmode="numeric" maxlength="4" size="5" placeholder="année" autocomplete="off">
 <span id="err"></span>
 </form>
+<form onsubmit="return false" class="opt">
+<span class="k" style="text-transform:none">Pour l'ascendant (facultatif) :</span>
+<label for="h">heure</label>
+<input type="time" id="h">
+<label for="lieu">lieu</label>
+<input id="lieu" placeholder="ville de naissance" autocomplete="off">
+<select id="lieux" hidden></select>
+<span id="lieuInfo" class="k" style="text-transform:none"></span>
+<span id="lieuErr" class="e"></span>
+</form>
 <div id="res"></div>
 <h2>Tous les signes</h2>
 <div id="all"></div>
-<footer>Associations traditionnelles, sans fondement scientifique. Les adjectifs et les dates limites varient selon les auteurs.</footer>
+<footer>Associations traditionnelles, sans fondement scientifique. Les adjectifs et les dates limites varient selon les auteurs. La recherche du lieu de naissance utilise le service Open-Meteo.</footer>
 <script>
 const D = {"occ":[{"n":"♈ Bélier","r":[["21/03","19/04"]],"e":"Feu","t":"énergique, courageux, impulsif","p":"Fonce d'abord, réfléchit ensuite."},{"n":"♉ Taureau","r":[["20/04","20/05"]],"e":"Terre","t":"patient, fiable, sensuel, têtu","p":"Aime le confort et ne change pas d'avis facilement."},{"n":"♊ Gémeaux","r":[["21/05","20/06"]],"e":"Air","t":"curieux, bavard, adaptable, inconstant","p":"S'intéresse à tout, se lasse vite."},{"n":"♋ Cancer","r":[["21/06","22/07"]],"e":"Eau","t":"sensible, protecteur, casanier, susceptible","p":"Tout tourne autour de la famille et du foyer."},{"n":"♌ Lion","r":[["23/07","22/08"]],"e":"Feu","t":"fier, généreux, charismatique, autoritaire","p":"Aime briller et être admiré."},{"n":"♍ Vierge","r":[["23/08","22/09"]],"e":"Terre","t":"méthodique, perfectionniste, serviable, critique","p":"Remarque le moindre détail qui cloche."},{"n":"♎ Balance","r":[["23/09","22/10"]],"e":"Air","t":"diplomate, charmeur, esthète, indécis","p":"Cherche l'harmonie, hésite longtemps."},{"n":"♏ Scorpion","r":[["23/10","21/11"]],"e":"Eau","t":"intense, passionné, secret, possessif","p":"Tout ou rien, rarement entre les deux."},{"n":"♐ Sagittaire","r":[["22/11","21/12"]],"e":"Feu","t":"optimiste, aventureux, franc, impatient","p":"Toujours prêt à partir loin."},{"n":"♑ Capricorne","r":[["22/12","19/01"]],"e":"Terre","t":"ambitieux, discipliné, persévérant, réservé","p":"Grimpe lentement mais sûrement."},{"n":"♒ Verseau","r":[["20/01","18/02"]],"e":"Air","t":"original, indépendant, idéaliste, distant","p":"Pense autrement et tient à sa liberté."},{"n":"♓ Poissons","r":[["19/02","20/03"]],"e":"Eau","t":"intuitif, rêveur, empathique, influençable","p":"Vit à moitié dans son imaginaire."}],"chi":[{"n":"Rat","a":"1960 72 84 96 2008 20","t":"malin, charmeur, débrouillard, économe","p":"Trouve toujours une issue."},{"n":"Buffle","a":"1961 73 85 97 2009 21","t":"patient, travailleur, fiable, têtu","p":"Avance lentement, sans jamais lâcher."},{"n":"Tigre","a":"1962 74 86 98 2010 22","t":"courageux, passionné, rebelle, impulsif","p":"Supporte mal l'autorité."},{"n":"Lapin","a":"1963 75 87 99 2011 23","t":"doux, diplomate, prudent, raffiné","p":"Évite les conflits, soigne son cadre de vie.","alt":"Chat au Viêt Nam"},{"n":"Dragon","a":"1964 76 88 2000 12 24","t":"charismatique, ambitieux, chanceux, orgueilleux","p":"Signe le plus prisé, fait pour diriger."},{"n":"Serpent","a":"1965 77 89 2001 13 25","t":"sage, intuitif, élégant, secret","p":"Réfléchit beaucoup, parle peu."},{"n":"Cheval","a":"1966 78 90 2002 14 26","t":"libre, énergique, enthousiaste, impatient","p":"Ne tient pas en place ; 2026 est son année."},{"n":"Chèvre","a":"1967 79 91 2003 15 27","t":"créative, douce, rêveuse, inquiète","p":"Artiste qui a besoin d'être rassurée."},{"n":"Singe","a":"1968 80 92 2004 16 28","t":"astucieux, drôle, inventif, espiègle","p":"Résout tout avec une pirouette."},{"n":"Coq","a":"1969 81 93 2005 17 29","t":"franc, travailleur, soigné, vantard","p":"Dit ce qu'il pense, sans filtre."},{"n":"Chien","a":"1970 82 94 2006 18 30","t":"loyal, juste, protecteur, anxieux","p":"Ami fidèle, défenseur des causes justes."},{"n":"Cochon","a":"1971 83 95 2007 19 31","t":"généreux, sincère, bon vivant, naïf","p":"Profite de la vie et fait confiance à tous."}],"elt":{"木":["Bois","créatif, généreux"],"火":["Feu","passionné, dynamique"],"土":["Terre","stable, pragmatique"],"金":["Métal","déterminé, rigoureux"],"水":["Eau","intuitif, souple"]},"ame":[{"n":"Faucon","r":[["21/03","19/04"]],"t":"énergique, impulsif, pionnier"},{"n":"Castor","r":[["20/04","20/05"]],"t":"travailleur, patient, attaché au confort"},{"n":"Cerf","r":[["21/05","20/06"]],"t":"vif, sociable, curieux, inconstant"},{"n":"Pic-vert","r":[["21/06","21/07"]],"t":"protecteur, sensible, casanier"},{"n":"Saumon","r":[["22/07","21/08"]],"t":"passionné, généreux, sûr de lui"},{"n":"Ours brun","r":[["22/08","21/09"]],"t":"méthodique, pragmatique, discret"},{"n":"Corbeau","r":[["22/09","22/10"]],"t":"diplomate, charmeur, indécis"},{"n":"Serpent","r":[["23/10","22/11"]],"t":"intense, secret, intuitif"},{"n":"Hibou","r":[["23/11","21/12"]],"t":"aventureux, franc, indépendant"},{"n":"Oie des neiges","r":[["22/12","19/01"]],"t":"ambitieuse, persévérante, réservée"},{"n":"Loutre","r":[["20/01","18/02"]],"t":"originale, altruiste, imprévisible"},{"n":"Loup","r":[["19/02","20/03"]],"t":"sensible, compatissant, rêveur"}],"cel":[{"n":"Pommier","r":[["23/12","01/01"],["25/06","04/07"]],"t":"amoureux, charmeur, insouciant"},{"n":"Sapin","r":[["02/01","11/01"],["05/07","14/07"]],"t":"digne, mystérieux, exigeant"},{"n":"Orme","r":[["12/01","24/01"],["15/07","25/07"]],"t":"noble, généreux, pratique"},{"n":"Cyprès","r":[["25/01","03/02"],["26/07","04/08"]],"t":"fidèle, solide, content de peu"},{"n":"Peuplier","r":[["04/02","08/02"],["01/05","14/05"],["05/08","13/08"]],"t":"sensible, sélectif, anxieux"},{"n":"Cèdre","r":[["09/02","18/02"],["14/08","23/08"]],"t":"sûr de lui, travailleur, impatient"},{"n":"Pin","r":[["19/02","29/02"],["24/08","02/09"]],"t":"actif, organisé, constant"},{"n":"Saule","r":[["01/03","10/03"],["03/09","12/09"]],"t":"mélancolique, empathique, capricieux"},{"n":"Tilleul","r":[["11/03","20/03"],["13/09","22/09"]],"t":"doux, loyal, jaloux"},{"n":"Chêne","r":[["21/03","21/03"]],"t":"robuste, courageux, indépendant"},{"n":"Noisetier","r":[["22/03","31/03"],["24/09","03/10"]],"t":"charmant, perspicace, sensible"},{"n":"Sorbier","r":[["01/04","10/04"],["04/10","13/10"]],"t":"raffiné, gai, artiste"},{"n":"Érable","r":[["11/04","20/04"],["14/10","23/10"]],"t":"original, réservé, ambitieux"},{"n":"Noyer","r":[["21/04","30/04"],["24/10","11/11"]],"t":"passionné, implacable, jaloux"},{"n":"Châtaignier","r":[["15/05","24/05"],["12/11","21/11"]],"t":"honnête, diplomate, susceptible"},{"n":"Frêne","r":[["25/05","03/06"],["22/11","01/12"]],"t":"ambitieux, vif, fidèle"},{"n":"Charme","r":[["04/06","13/06"],["02/12","11/12"]],"t":"consciencieux, raisonnable, de bon goût"},{"n":"Figuier","r":[["14/06","23/06"],["12/12","21/12"]],"t":"sensible, volontaire, élégant"},{"n":"Bouleau","r":[["24/06","24/06"]],"t":"inspiré, élégant, amical"},{"n":"Olivier","r":[["23/09","23/09"]],"t":"sage, équilibré, tolérant"},{"n":"Hêtre","r":[["22/12","22/12"]],"t":"prévoyant, économe, raisonnable"}],"egy":[{"n":"Le Nil (Hâpy)","r":[["01/01","07/01"],["19/06","28/06"],["01/09","07/09"],["18/11","26/11"]],"t":"logique, pratique, intuitif, passions contenues"},{"n":"Amon-Râ","r":[["08/01","21/01"],["01/02","11/02"]],"t":"confiant, optimiste, meneur"},{"n":"Mout","r":[["22/01","31/01"],["08/09","22/09"]],"t":"sensible, affectueuse, protectrice"},{"n":"Geb","r":[["12/02","29/02"],["20/08","31/08"]],"t":"émotif, intuitif, timide, loyal"},{"n":"Osiris","r":[["01/03","10/03"],["27/11","18/12"]],"t":"intelligent, indépendant, persévérant, égocentrique"},{"n":"Isis","r":[["11/03","31/03"],["18/10","29/10"],["19/12","31/12"]],"t":"franche, drôle, intelligente"},{"n":"Thot","r":[["01/04","19/04"],["08/11","17/11"]],"t":"sage, vif d'esprit, adaptable"},{"n":"Horus","r":[["20/04","07/05"],["12/08","19/08"]],"t":"courageux, ambitieux, optimiste, téméraire"},{"n":"Anubis","r":[["08/05","27/05"],["29/06","13/07"]],"t":"introverti, sûr de lui, travailleur"},{"n":"Seth","r":[["28/05","18/06"],["28/09","02/10"]],"t":"perfectionniste, ambitieux, colérique"},{"n":"Bastet","r":[["14/07","28/07"],["23/09","27/09"],["03/10","17/10"]],"t":"charmeuse, équilibrée, conciliante"},{"n":"Sekhmet","r":[["29/07","11/08"],["30/10","07/11"]],"t":"intense, audacieuse, imprévisible"}],"may":[{"n":"Chauve-souris","r":[["26/07","22/08"]],"t":"meneuse, charismatique, énergique, indépendante"},{"n":"Scorpion","r":[["23/08","19/09"]],"t":"analytique, réservé, loyal, rancunier"},{"n":"Cerf","r":[["20/09","17/10"]],"t":"sensible, sincère, romantique, naïf"},{"n":"Chouette","r":[["18/10","14/11"]],"t":"intuitive, sage, sociable, spirituelle"},{"n":"Paon","r":[["15/11","12/12"]],"t":"original, entier, besoin de briller"},{"n":"Lézard","r":[["13/12","09/01"]],"t":"positif, ordonné, discret, timide"},{"n":"Singe","r":[["10/01","06/02"]],"t":"drôle, sociable, optimiste, vite lassé"},{"n":"Faucon","r":[["07/02","06/03"]],"t":"perspicace, calme, honnête, fidèle"},{"n":"Jaguar","r":[["07/03","03/04"]],"t":"passionné, persuasif, déterminé, aime le risque"},{"n":"Renard (ou Chien)","r":[["04/04","01/05"]],"t":"dévoué, protecteur, épris de justice, changeant"},{"n":"Serpent","r":[["02/05","29/05"]],"t":"séducteur, élégant, cultivé, ambitieux"},{"n":"Écureuil (ou Lapin)","r":[["30/05","26/06"]],"t":"travailleur, bavard, rêveur, bon vivant"},{"n":"Tortue","r":[["27/06","25/07"]],"t":"casanière, prudente, timide, fidèle"}]};
 const BRANCHES = "子丑寅卯辰巳午未申酉戌亥";
@@ -88,6 +99,28 @@ function synthesis(src) {
     + rows.map(r => '<p class="t"><b>' + esc(r.label) + '</b> <span class="n">' + r.ev.length + ' horoscopes sur ' + src.length + '</span> <span class="ev">' + esc(r.ev.join(" · ")) + '</span></p>').join("") + '</div>';
 }
 
+
+// Offset (ms) of an IANA time zone at a UTC instant, from the browser's time zone database
+function tzOffset(tz, t) {
+  const p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", {timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit"}).formatToParts(new Date(t))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - t;
+}
+// Local civil time in a time zone -> UTC milliseconds (summer time included)
+function localToUtc(y, m, d, h, mi, tz) {
+  const guess = Date.UTC(y, m - 1, d, h, mi);
+  let t = guess - tzOffset(tz, guess);
+  return guess - tzOffset(tz, t);
+}
+// Ecliptic longitude (degrees) of the ascendant
+function ascendant(utcMs, lat, lon) {
+  const rad = Math.PI / 180, jd = utcMs / 864e5 + 2440587.5, T = (jd - 2451545) / 36525;
+  const gmst = 280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * T * T - T * T * T / 38710000;
+  const ramc = ((gmst + lon) % 360 + 360) % 360 * rad, eps = (23.4392911 - 0.0130042 * T) * rad, phi = lat * rad;
+  const asc = Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))) / rad;
+  return (asc + 360) % 360;
+}
+
 function card(kind, sign, extra, dates) {
   return '<div class="c"><div class="k">' + esc(kind) + '</div><div class="s">' + esc(sign) + '</div>'
     + (dates ? '<div class="k" style="text-transform:none">' + esc(dates) + '</div>' : '')
@@ -127,6 +160,20 @@ function show() {
     src.push([kind, s.n, s.t]);
     html.push(card(kind, s.n, s, fmt(s.r)));
   }
+  // Ascendants: Chinese one needs the birth time, Western one also needs the place; otherwise skipped silently
+  if ($h.value) {
+    const [H, Mi] = $h.value.split(":").map(Number);
+    const ci = Math.floor(((H + 1) % 24) / 2), an = D.chi[ci], from = (ci * 2 + 23) % 24;
+    src.push(["Heure chinoise", "heure du " + an.n, an.t]);
+    const hourCard = card("Ascendant chinois (heure)", an.n, an, from + " h – " + (from + 2) % 24 + " h");
+    const pl = places[$lieux.selectedIndex];
+    if (pl) {
+      const lng = ascendant(localToUtc(y, m, d, H, Mi, pl.tz), pl.lat, pl.lon), s = D.occ[Math.floor(lng / 30)];
+      src.push(["Ascendant", "ascendant " + s.n.replace(/^\S+ /, ""), s.t]);
+      html.splice(1, 0, card("Ascendant", s.n + " " + Math.floor(lng % 30) + "°", s, $h.value + ", " + pl.label));
+      html.splice(3, 0, hourCard);
+    } else html.splice(2, 0, hourCard);
+  }
   try { html.unshift(synthesis(src)); } catch (e) { err.textContent = e.message; }
   res.innerHTML = html.join("");
   highlight(mine);}
@@ -160,6 +207,35 @@ function highlight(mine) {
 $j.addEventListener("input", () => { show(); if ($j.value.length === 2) $m.focus(); });
 $m.addEventListener("change", () => { show(); if ($m.value) $a.focus(); });
 $a.addEventListener("input", show);
+
+// Birth place lookup (Open-Meteo geocoding: coordinates and IANA time zone)
+const $h = document.getElementById("h"), $lieu = document.getElementById("lieu"), $lieux = document.getElementById("lieux");
+const $lieuInfo = document.getElementById("lieuInfo"), $lieuErr = document.getElementById("lieuErr");
+let places = [], searchTimer = 0, searchSeq = 0;
+$h.addEventListener("input", show);
+$lieux.addEventListener("change", show);
+$lieu.addEventListener("input", () => {
+  clearTimeout(searchTimer); searchSeq++;
+  places = []; $lieux.hidden = true; $lieux.innerHTML = ""; $lieuInfo.textContent = ""; $lieuErr.textContent = "";
+  show();
+  const q = $lieu.value.trim();
+  if (q.length >= 2) searchTimer = setTimeout(() => searchPlace(q, searchSeq), 400);
+});
+async function searchPlace(q, seq) {
+  try {
+    const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=fr&name=" + encodeURIComponent(q));
+    if (!r.ok) throw new Error("réponse " + r.status);
+    const data = await r.json();
+    if (seq !== searchSeq) return;
+    places = (data.results || []).filter(p => p.timezone).map(p => ({label: [p.name, p.admin1, p.country].filter(Boolean).join(", "), lat: p.latitude, lon: p.longitude, tz: p.timezone}));
+    $lieux.innerHTML = places.map(p => "<option>" + esc(p.label) + "</option>").join("");
+    $lieux.hidden = !places.length;
+    $lieuInfo.textContent = places.length ? "" : "aucun lieu trouvé";
+    show();
+  } catch (e) {
+    if (seq === searchSeq) $lieuErr.textContent = "Recherche du lieu impossible (" + e.message + ").";
+  }
+}
 const h = location.hash.slice(1), hm = h.match(/^(\d{4})-(\d{2})-(\d{2})$/);
 if (hm) { $a.value = hm[1]; $m.value = hm[2]; $j.value = String(Number(hm[3])); show(); }
 else if (h) document.getElementById("err").textContent = "Date invalide dans l'adresse : " + h;</script>
