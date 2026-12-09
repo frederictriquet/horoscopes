@@ -9,7 +9,7 @@
 body{font:15px/1.4 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;margin:0;padding:12px;color:#222;background:#fafafa}
 h1{font-size:18px;margin:0 0 8px}
 form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-input{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:4px}
+input,select{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:4px;background:#fff}
 #err{color:#b00020;font-weight:600}
 #res{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .c{background:#fff;border:1px solid #e2e2e2;border-radius:6px;padding:8px 10px}
@@ -36,8 +36,10 @@ footer{margin-top:10px;font-size:12px;color:#888}
 <body>
 <h1>Mes signes</h1>
 <form onsubmit="return false">
-<label for="d">Date de naissance</label>
-<input type="date" id="d" min="1900-01-01" max="2099-12-31">
+<label for="j">Date de naissance</label>
+<input id="j" inputmode="numeric" maxlength="2" size="2" placeholder="jour" autocomplete="off">
+<select id="m"><option value="">mois</option><option value="01">janvier</option><option value="02">février</option><option value="03">mars</option><option value="04">avril</option><option value="05">mai</option><option value="06">juin</option><option value="07">juillet</option><option value="08">août</option><option value="09">septembre</option><option value="10">octobre</option><option value="11">novembre</option><option value="12">décembre</option></select>
+<input id="a" inputmode="numeric" maxlength="4" size="5" placeholder="année" autocomplete="off">
 <span id="err"></span>
 </form>
 <div id="res"></div>
@@ -92,10 +94,21 @@ function card(kind, sign, extra, dates) {
     + '<p class="t">' + esc(extra.t) + '</p>' + (extra.p ? '<p class="p">' + esc(extra.p) + '</p>' : '') + '</div>';
 }
 
+const $j = document.getElementById("j"), $m = document.getElementById("m"), $a = document.getElementById("a");
+
+// "YYYY-MM-DD" once day, month and a 4-digit year are filled in, "" before that
+function readDate() {
+  const j = $j.value.trim(), m = $m.value, a = $a.value.trim();
+  if (!j || !m || a.length < 4) return "";
+  if (!/^\d{1,2}$/.test(j) || !/^\d{4}$/.test(a)) return "invalid";
+  return a + "-" + m + "-" + j.padStart(2, "0");
+}
+
 function show() {
-  const v = document.getElementById("d").value, err = document.getElementById("err"), res = document.getElementById("res");
+  const v = readDate(), err = document.getElementById("err"), res = document.getElementById("res");
   err.textContent = ""; res.innerHTML = "";
   if (!v) return;
+  if (v === "invalid") { err.textContent = "Date invalide."; return; }
   const [y, m, d] = v.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (!y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { err.textContent = "Date invalide."; return; }
@@ -144,9 +157,11 @@ function highlight(mine) {
   }
 }
 
-const input = document.getElementById("d");
-input.addEventListener("input", show);
-const h = location.hash.slice(1);
-if (h) { input.value = h; if (input.value) show(); else document.getElementById("err").textContent = "Date invalide dans l'adresse : " + h; }</script>
+$j.addEventListener("input", () => { show(); if ($j.value.length === 2) $m.focus(); });
+$m.addEventListener("change", () => { show(); if ($m.value) $a.focus(); });
+$a.addEventListener("input", show);
+const h = location.hash.slice(1), hm = h.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+if (hm) { $a.value = hm[1]; $m.value = hm[2]; $j.value = String(Number(hm[3])); show(); }
+else if (h) document.getElementById("err").textContent = "Date invalide dans l'adresse : " + h;</script>
 </body>
 </html>
