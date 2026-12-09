@@ -16,6 +16,11 @@ input{font:inherit;padding:5px 8px;border:1px solid #bbb;border-radius:4px}
 .k{font-size:12px;color:#777;text-transform:uppercase;letter-spacing:.03em}
 .s{font-size:17px;font-weight:600;color:#5a2d82;margin:1px 0 3px}
 .t{margin:0}
+.syn{grid-column:1/-1;border-color:#cbb3e6;background:#fcf9ff}
+.syn .t{margin:3px 0}
+.syn b{color:#5a2d82}
+.syn .n{font-size:12px;color:#fff;background:#5a2d82;border-radius:9px;padding:0 6px;margin:0 4px}
+.syn .ev{font-size:13px;color:#666}
 .p{margin:3px 0 0;font-style:italic;color:#555}
 details{background:#fff;border:1px solid #e2e2e2;border-radius:6px;margin-top:6px}
 summary{cursor:pointer;padding:6px 10px;font-weight:600}
@@ -61,6 +66,26 @@ function chinese(y, m, d) {
   return {animal: D.chi[branch], elt};
 }
 
+
+// Trait families: every adjective of every horoscope belongs to exactly one family
+const FAMS = ["Énergique, optimiste","Audacieux, aventureux","Impulsif, changeant","Ambitieux, meneur","Persévérant, travailleur","Rigoureux, organisé","Calme, attaché au confort","Sensible, émotif","Intuitif, rêveur","Réservé, discret","Sociable, charmeur","Diplomate, conciliant","Généreux, protecteur","Loyal, franc","Malin, curieux","Créatif, original","Passionné, intense","Indépendant, épris de liberté"];
+const FAM = {"actif":0,"dynamique":0,"énergique":0,"enthousiaste":0,"vif":0,"pionnier":0,"optimiste":0,"positif":0,"chanceux":0,"courageux":1,"audacieuse":1,"aime le risque":1,"téméraire":1,"aventureux":1,"robuste":1,"impulsif":2,"impatient":2,"colérique":2,"vite lassé":2,"inconstant":2,"changeant":2,"capricieux":2,"imprévisible":2,"rebelle":2,"ambitieux":3,"ambitieuse":3,"meneur":3,"meneuse":3,"charismatique":3,"autoritaire":3,"besoin de briller":3,"fier":3,"orgueilleux":3,"vantard":3,"digne":3,"noble":3,"persuasif":3,"égocentrique":3,"sûr de lui":3,"confiant":3,"travailleur":4,"persévérant":4,"persévérante":4,"patient":4,"constant":4,"discipliné":4,"déterminé":4,"volontaire":4,"têtu":4,"consciencieux":4,"solide":4,"méthodique":5,"organisé":5,"ordonné":5,"rigoureux":5,"perfectionniste":5,"critique":5,"analytique":5,"logique":5,"soigné":5,"exigeant":5,"prévoyant":5,"économe":5,"raisonnable":5,"pratique":5,"pragmatique":5,"stable":6,"calme":6,"équilibré":6,"équilibrée":6,"content de peu":6,"attaché au confort":6,"casanier":6,"casanière":6,"bon vivant":6,"sensuel":6,"sensible":7,"émotif":7,"susceptible":7,"anxieux":7,"inquiète":7,"mélancolique":7,"romantique":7,"influençable":7,"passions contenues":7,"naïf":7,"intuitif":8,"intuitive":8,"spirituelle":8,"rêveur":8,"rêveuse":8,"mystérieux":8,"perspicace":8,"sage":8,"idéaliste":8,"discret":9,"réservé":9,"réservée":9,"timide":9,"introverti":9,"secret":9,"distant":9,"prudent":9,"prudente":9,"sélectif":9,"sociable":10,"charmeur":10,"charmeuse":10,"charmant":10,"séducteur":10,"amical":10,"bavard":10,"drôle":10,"gai":10,"espiègle":10,"amoureux":10,"affectueuse":10,"insouciant":10,"diplomate":11,"conciliante":11,"tolérant":11,"indécis":11,"juste":11,"épris de justice":11,"généreux":12,"altruiste":12,"serviable":12,"dévoué":12,"protecteur":12,"protectrice":12,"compatissant":12,"empathique":12,"doux":12,"douce":12,"loyal":13,"fidèle":13,"fiable":13,"honnête":13,"franc":13,"franche":13,"sincère":13,"intelligent":14,"intelligente":14,"vif d'esprit":14,"malin":14,"astucieux":14,"débrouillard":14,"curieux":14,"cultivé":14,"adaptable":14,"souple":14,"créatif":15,"créative":15,"original":15,"originale":15,"inventif":15,"artiste":15,"inspiré":15,"esthète":15,"de bon goût":15,"raffiné":15,"élégant":15,"passionné":16,"intense":16,"entier":16,"possessif":16,"jaloux":16,"rancunier":16,"implacable":16,"indépendant":17,"indépendante":17,"libre":17};
+
+// Counts, for each family, how many horoscopes give the person at least one of its adjectives
+function synthesis(src) {
+  const by = FAMS.map(() => []);
+  for (const [kind, sign, traits] of src) {
+    const hits = {};
+    for (const a of traits.split(/,\s*/)) { const f = FAM[a.trim()]; if (f === undefined) throw new Error("Adjectif sans famille : " + a); (hits[f] = hits[f] || []).push(a.trim()); }
+    for (const f in hits) by[f].push(sign + " (" + hits[f].join(", ") + ")");
+  }
+  let rows = by.map((ev, i) => ({label: FAMS[i], ev})).filter(r => r.ev.length).sort((a, b) => b.ev.length - a.ev.length);
+  const strong = rows.filter(r => r.ev.length >= 2);
+  rows = strong.length ? strong : rows.slice(0, 3);
+  return '<div class="c syn"><div class="k">Synthèse : traits qui reviennent le plus</div>'
+    + rows.map(r => '<p class="t"><b>' + esc(r.label) + '</b> <span class="n">' + r.ev.length + ' horoscopes sur ' + src.length + '</span> <span class="ev">' + esc(r.ev.join(" · ")) + '</span></p>').join("") + '</div>';
+}
+
 function card(kind, sign, extra, dates) {
   return '<div class="c"><div class="k">' + esc(kind) + '</div><div class="s">' + esc(sign) + '</div>'
     + (dates ? '<div class="k" style="text-transform:none">' + esc(dates) + '</div>' : '')
@@ -76,16 +101,20 @@ function show() {
   if (!y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) { err.textContent = "Date invalide."; return; }
   const x = doy(d, m), html = [], mine = {};
   const o = find(D.occ, x); mine.occ = o.n;
+  const src = [["Occidental", o.n.replace(/^\S+ /, ""), o.t]];
   html.push(card("Zodiaque occidental", o.n, o, "Élément : " + o.e + " · " + fmt(o.r)));
   try {
     const c = chinese(y, m, d);
     mine.chi = c.animal.n; mine.elt = c.elt[0];
+    src.push(["Chinois", c.animal.n, c.animal.t], ["Élément chinois", "élément " + c.elt[0], c.elt[1]]);
     html.push(card("Horoscope chinois", c.animal.n + (/^[AEIOU]/.test(c.elt[0]) ? " d'" : " de ") + c.elt[0], {t: c.animal.t + " ; " + c.elt[0].toLowerCase() + " : " + c.elt[1], p: c.animal.p}));
   } catch (e) { err.textContent = e.message; }
   for (const [key, kind] of [["ame", "Amérindien"], ["cel", "Celtique (arbres)"], ["egy", "Égyptien"], ["may", "Maya"]]) {
     const s = find(D[key], x); mine[key] = s.n;
+    src.push([kind, s.n, s.t]);
     html.push(card(kind, s.n, s, fmt(s.r)));
   }
+  try { html.unshift(synthesis(src)); } catch (e) { err.textContent = e.message; }
   res.innerHTML = html.join("");
   highlight(mine);
   // Absolute URL: hosts like htmlpreview add a <base> tag that would resolve a bare "#..." to another origin
